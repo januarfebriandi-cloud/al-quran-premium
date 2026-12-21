@@ -256,14 +256,22 @@ body.tj .tjl{display:flex}
 .pgh{display:flex;align-items:center;justify-content:center;width:100%;text-align:center;font-family:var(--ar);font-size:21px;margin:2px 0;padding:4px 10px;border-radius:10px;background:linear-gradient(135deg,var(--pri),var(--pri-deep));color:#fff;border:1px solid rgba(201,161,59,.45);line-height:1.4}
 .pgb{display:block;width:100%;text-align:center;font-family:var(--ar);font-size:22px;color:var(--pri2);line-height:1.5}
 .pgtop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 0 8px;font-size:13.5px;font-weight:700;color:var(--mut)}
-.pgframe{max-width:520px;margin:6px auto 0;padding:14px 14px 10px;border:1px solid #e4e8e6;border-radius:18px;background:#ffffff;color:#111c1a;color-scheme:light;box-shadow:var(--shadow);position:relative;--mut:#5e6c68;--soft:#edf5f3;--pri2:#0e4a43;--ayah-ring:#1e8070;--ayah-bg:rgba(30,128,112,.1);--ayah-ink:#135e52}
-.m15-lines{display:flex;flex-direction:column;gap:0;min-height:72vh;justify-content:space-between}
-.m15-line{display:flex;direction:rtl;justify-content:space-between;align-items:center;white-space:nowrap;font-family:var(--ar);font-size:var(--mfs,24px);line-height:1.92;width:100%;padding:0 2px}
+.pgframe{max-width:520px;margin:6px auto 0;padding:12px 14px 8px;border:1px solid #e4e8e6;border-radius:18px;background:#ffffff;color:#111c1a;color-scheme:light;box-shadow:var(--shadow);position:relative;--mut:#5e6c68;--soft:#edf5f3;--pri2:#0e4a43;--ayah-ring:#1e8070;--ayah-bg:rgba(30,128,112,.1);--ayah-ink:#135e52}
+.m15-lines{display:flex;flex-direction:column;gap:0;justify-content:space-between}
+.m15-line{display:flex;direction:rtl;justify-content:space-between;align-items:center;white-space:nowrap;font-family:var(--ar);font-size:var(--mfs,22px);line-height:1.58;width:100%;padding:0 2px}
 .m15-line.ctr{justify-content:center;gap:.35em}
 .m15-line .mw{cursor:pointer;border-radius:6px;padding:0 1px;transition:background .12s}
 .m15-line .mw:hover,.m15-line .mw.pk{background:var(--soft)}
+.m15-line .mw.playing{background:#f7e8b7;color:#111c1a}
 .m15-line .end{font-size:.48em;min-width:1.55em;height:1.55em;margin:0 .06em}
-.pgfoot{text-align:right;font-size:13px;font-weight:700;color:var(--mut);padding-top:8px;font-variant-numeric:tabular-nums}
+.pgfoot{text-align:right;font-size:12.5px;font-weight:700;color:var(--mut);padding-top:4px;font-variant-numeric:tabular-nums}
+.ttl-jump{cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+body.mfocus{padding-bottom:8px;background:#ffffff}
+body.mfocus .top,body.mfocus .bn,body.mfocus #v-page .rbar,body.mfocus #v-page .nav2,body.mfocus #v-page .note,body.mfocus #v-page .tjl{display:none!important}
+body.mfocus #v-page .wrap{padding:0 6px}
+body.mfocus .pgframe{margin:4px auto;border:0;border-radius:0;box-shadow:none;padding:8px 10px 6px}
+.focus-exit{position:fixed;left:12px;bottom:14px;z-index:45;display:none;background:rgba(14,74,67,.92);color:#fff;border:1px solid rgba(201,161,59,.5);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+body.mfocus .focus-exit{display:inline-flex;align-items:center;gap:6px}
 .nav2{display:flex;justify-content:space-between;gap:10px;margin:20px 0}
 .as-bar{display:none;align-items:center;gap:10px;padding:8px 12px;margin-bottom:8px;border-radius:12px;background:var(--soft);font-size:13.5px}
 .as-bar.on{display:flex}
@@ -488,9 +496,12 @@ body:not(.dlat) .dz .lt{display:none}
 <!-- HALAMAN MUSHAF 15 BARIS -->
 <section class="view pgv" id="v-page"><div class="wrap">
   <div class="rbar">
-    <button class="chip" id="cTj2">Warna tajwid</button>
-    <button class="chip" id="pgToSurah">Mode Per Ayat</button>
-    <button class="chip" id="pgKh">Tandai bacaan khatam</button>
+    <button class="chip" id="pgPlay">▶ Murottal</button>
+    <button class="chip" id="pgFocus">Mode Fokus</button>
+    <button class="chip" id="pgJumpBtn">Lompat Hal</button>
+    <button class="chip" id="cTj2">Tajwid</button>
+    <button class="chip" id="pgToSurah">Per Ayat</button>
+    <button class="chip" id="pgKh">Tandai khatam</button>
   </div>
   <div class="tjl" id="tjLeg2"></div>
   <div class="pgframe" id="pgFrame">
@@ -499,8 +510,9 @@ body:not(.dlat) .dz .lt{display:none}
     <div class="pgfoot" id="pgNumFoot"></div>
   </div>
   <div class="nav2"><button class="btn" id="pgNext">← Halaman berikutnya</button><button class="btn" id="pgPrev">Halaman sebelumnya →</button></div>
-  <p class="note" style="text-align:center">Mushaf Madinah 15 baris (604 halaman · KFGQPC Uthmanic HAFS). Geser layar (swipe) kiri/kanan atau pakai panah keyboard. Ketuk kata Arab untuk melihat arti & Nahwu/Shorof.</p>
+  <p class="note" style="text-align:center">Mushaf Madinah 15 baris (604 halaman · KFGQPC Uthmanic HAFS). Geser layar (swipe) kiri/kanan untuk pindah halaman. Ketuk kata untuk arti & Nahwu/Shorof.</p>
 </div></section>
+<button class="focus-exit" id="focusExit" type="button">✕ Keluar Mode Fokus</button>
 
 <!-- HAFALAN -->
 <section class="view" id="v-hafalan"><div class="wrap">
@@ -636,6 +648,13 @@ body:not(.dlat) .dz .lt{display:none}
   <div class="opt"><span>Cara baca latin</span><button class="sw" data-k="lat" aria-label="Latin"></button></div>
   <div class="opt"><span>Tampilkan semua terjemah</span><button class="sw" data-k="tr" aria-label="Terjemah"></button></div>
   <div class="opt"><span>Qari murottal</span><select id="setQari" style="max-width:210px;min-height:38px;font-size:13.5px"></select></div>
+  <div style="margin-top:12px;padding:12px;border-radius:14px;background:var(--soft)">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <div><b style="font-size:13.5px;display:block">Mode Offline Penuh (30 Juz)</b><small class="mut" id="offStat">Simpan semua 114 surah agar lancar tanpa sinyal</small></div>
+      <button class="btn pri" id="dlOfflineBtn" type="button" style="min-height:36px;font-size:13px">Unduh 30 Juz</button>
+    </div>
+    <div class="pbar" id="offBarW" style="display:none;margin-top:8px;height:7px"><i id="offBar" style="width:0"></i></div>
+  </div>
   <p class="note">Ketuk kata Arab mana saja untuk melihat arti per kata & terjemahan ayat bahasa Indonesia, atau ketuk nomor ayat untuk membuka terjemahan ayat.</p>
   <button class="btn pri" style="width:100%;margin-top:14px" id="sheetX">Selesai</button>
 </div></div>
@@ -665,6 +684,19 @@ body:not(.dlat) .dz .lt{display:none}
     <button class="btn pri" id="shDown" type="button">Simpan PNG</button>
   </div>
   <button class="btn" id="shClose" type="button" style="width:100%;margin-top:8px">Tutup</button>
+</div></div>
+
+<!-- MODAL LOMPAT HALAMAN CEPAT -->
+<div class="sheet" id="jumpModal"><div class="in">
+  <h3><span>Lompat Halaman Mushaf</span><button class="btn" id="jumpClose" type="button" style="min-height:34px;padding:0 10px;font-size:12.5px">Tutup</button></h3>
+  <form id="jumpPgF" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:14px">
+    <input type="number" id="jumpPgN" min="1" max="604" placeholder="Nomor halaman (1–604)">
+    <button class="btn pri" type="submit">Buka</button>
+  </form>
+  <div class="frm" style="margin-top:0">
+    <label>Pilih Juz (1–30)<select id="jumpJuz"></select></label>
+    <label>Pilih Surah (1–114)<select id="jumpSurah"></select></label>
+  </div>
 </div></div>
 
 <!-- MODAL AKAR KATA & TURUNAN -->

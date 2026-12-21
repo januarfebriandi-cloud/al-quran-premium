@@ -104,6 +104,8 @@ function route() {
   const m = h.match(/^surah-(\d+)(?:-(\d+))?$/);
   const pm = h.match(/^hal-(\d+)$/);
   const v = m ? 'read' : pm ? 'page' : (VIEWS[h] ? h : 'home');
+  if (v !== 'page') document.body.classList.remove('mfocus');
+  $('ttl').classList.toggle('ttl-jump', v === 'page');
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
   document.querySelectorAll('.bn button').forEach(b => b.classList.toggle('on', b.dataset.go === v || ((v === 'read' || v === 'page') && b.dataset.go === 'quran')));
   $('back').hidden = v !== 'read' && v !== 'page';
@@ -348,6 +350,7 @@ function updateApButtons() {
 function highlightPlayingAyat() {
   document.querySelectorAll('#rBody .ay.playing').forEach(el => el.classList.remove('playing'));
   document.querySelectorAll('#rBody .ia.playing-btn').forEach(el => { el.classList.remove('playing-btn'); el.innerHTML = IC.play; });
+  document.querySelectorAll('#pgBody .mw.playing').forEach(el => el.classList.remove('playing'));
   if (!AP.s || !AP.a) return;
   const ay = $('a' + AP.s + '-' + AP.a);
   if (ay) {
@@ -355,6 +358,9 @@ function highlightPlayingAyat() {
     const pb = ay.querySelector('[data-act=pl]');
     if (pb) { pb.classList.add('playing-btn'); pb.innerHTML = AP.el.paused ? IC.play : IC.pause; }
   }
+  const mws = document.querySelectorAll(`#pgBody .mw[data-k="${AP.s}:${AP.a}"]`);
+  mws.forEach(el => el.classList.add('playing'));
+  if ($('pgPlay')) $('pgPlay').classList.toggle('on', !AP.el.paused && mws.length > 0);
 }
 function playAyat(s, a, keepLoop = false) {
   if (!META) return;
@@ -389,7 +395,14 @@ AP.el.addEventListener('ended', () => {
     return;
   }
   const m = META.surah[AP.s - 1];
-  if (m && AP.a < m.c) playAyat(AP.s, AP.a + 1);
+  if (m && AP.a < m.c) {
+    const nextA = AP.a + 1;
+    if ($('v-page').classList.contains('on') && IDX && IDX[AP.s - 1]) {
+      const nextP = IDX[AP.s - 1][nextA - 1];
+      if (nextP && nextP !== curPage) location.hash = 'hal-' + nextP;
+    }
+    playAyat(AP.s, nextA);
+  }
   else { toast('Selesai surah ' + m.la); updateApButtons(); }
 });
 AP.el.addEventListener('error', () => { $('apSub').textContent = 'Audio tidak dapat dimuat (butuh internet)'; updateApButtons(); });
@@ -636,7 +649,7 @@ function trackRead() {
     if (el.getBoundingClientRect().bottom > 80) { const [n, a] = el.dataset.k.split(':').map(Number); saveLast(n, a); break; }
   }
 }
-function saveLast(n, a) { LAST = { n, a }; LS.set('last', LAST); }
+function saveLast(n, a, p = 0) { LAST = { n, a, p: p || 0 }; LS.set('last', LAST); }
 $('pPrev').onclick = () => location.hash = 'surah-' + (curSurah - 1);
 $('pNext').onclick = () => location.hash = 'surah-' + (curSurah + 1);
 $('cWbw').onclick = () => { S.wbw = !S.wbw; saveS(); };
@@ -817,7 +830,16 @@ async function renderHome() {
     $('hCd').textContent = cdTextLive(nx.at - Date.now());
     $('hRow').innerHTML = HERO_PN.map(([k, n]) => `<div class="${!nx.tomorrow && nx.k === k ? 'now' : ''}">${n}<b>${hm(nx.t[k], L.tz)}</b></div>`).join('');
   }
-  if (LAST) { const s = META.surah[LAST.n - 1]; $('tLastT').textContent = s.la + ' : ' + LAST.a; $('tLastS').textContent = s.id + ' · Juz ' + s.j + ' · lanjutkan membaca'; }
+  if (LAST) {
+    const s = META.surah[LAST.n - 1];
+    if (LAST.p) {
+      $('tLastT').textContent = 'Mushaf · Halaman ' + LAST.p;
+      $('tLastS').textContent = 'Surat ' + s.la + ' · Juz ' + s.j + ' · lanjutkan mushaf 15 baris';
+    } else {
+      $('tLastT').textContent = s.la + ' : ' + LAST.a;
+      $('tLastS').textContent = s.id + ' · Juz ' + s.j + ' · lanjutkan membaca';
+    }
+  }
   const tl = LS.get('today', null);
   if (TGT && tl && tl.date === today()) { const done = tl.keys.filter(k => HF[k]).length; $('tHafT').textContent = done + ' dari ' + tl.keys.length + ' ayat'; $('tHafS').textContent = scopeName(TGT.scope); $('tHafB').style.width = (tl.keys.length ? done / tl.keys.length * 100 : 0) + '%'; }
   else if (TGT) { $('tHafT').textContent = 'Siapkan setoran hari ini'; $('tHafS').textContent = scopeName(TGT.scope); }
@@ -839,7 +861,7 @@ async function renderHome() {
 }
 $('tRev').onclick = () => { location.hash = 'hafalan'; setTimeout(() => $('hfRev').scrollIntoView({ block: 'center' }), 300); };
 $('tKh').onclick = () => { qTab = 'khatam'; location.hash = 'quran'; };
-$('tLast').onclick = () => location.hash = LAST ? `surah-${LAST.n}-${LAST.a}` : 'surah-1';
+$('tLast').onclick = () => location.hash = LAST ? (LAST.p ? `hal-${LAST.p}` : `surah-${LAST.n}-${LAST.a}`) : 'hal-1';
 $('tHaf').onclick = () => location.hash = 'hafalan';
 
 // Real-time 1-second clock & prayer alert checker
@@ -1073,10 +1095,18 @@ let curPage = 0, curPageFirstSurah = 1, curPageFirstAyah = 1;
 function pageAyat(p) { const r = []; IDX.forEach((ps, si) => ps.forEach((pp, ai) => { if (pp === p) r.push([si + 1, ai + 1]); })); return r; }
 function fitMushafLines() {
   const box = $('pgBody'); if (!box) return;
-  const lines = box.querySelectorAll('.m15-line'); if (!lines.length) return;
+  const wrap = box.querySelector('.m15-lines');
+  const lines = box.querySelectorAll('.m15-line'); if (!lines.length || !wrap) return;
   const frameW = box.clientWidth - 4; if (frameW <= 0) return;
-  // Base font size proportional to width, then shrink any overflowing line cleanly
-  let base = Math.max(17, Math.min(28, Math.round(frameW / 16.5)));
+  const isFocus = document.body.classList.contains('mfocus');
+  const chromeH = isFocus ? 64 : 210;
+  const availH = Math.max(460, window.innerHeight - chromeH);
+  const rowCount = wrap.children.length || 15;
+  wrap.style.minHeight = availH + 'px';
+  // Balance font size by both width AND height so all 15 lines fit in 1 screen!
+  const byW = frameW / 16.4;
+  const byH = (availH / Math.max(15, rowCount)) * 0.57;
+  const base = Math.max(15.5, Math.min(26, Math.round(Math.min(byW, byH) * 10) / 10));
   box.style.setProperty('--mfs', base + 'px');
   lines.forEach(ln => {
     ln.style.fontSize = '';
@@ -1088,7 +1118,7 @@ function fitMushafLines() {
 }
 addEventListener('resize', () => { if ($('v-page').classList.contains('on')) fitMushafLines(); });
 async function renderPage(p) {
-  $('ttl').textContent = 'Mushaf · Hal ' + p;
+  $('ttl').textContent = 'Mushaf · Hal ' + p + ' ▾';
   LS.set('lastPage', p);
   if (curPage !== p) {
     curPage = p;
@@ -1128,7 +1158,7 @@ async function renderPage(p) {
 
     const isShortPage = p === 1 || p === 2;
     let h = '<div class="m15-lines">';
-    const minL = isShortPage ? 1 : 1, maxL = 15;
+    const minL = 1, maxL = 15;
     if (headerLines[0]) h += headerLines[0];
     for (let l = minL; l <= maxL; l++) {
       if (headerLines[l]) { h += headerLines[l]; continue; }
@@ -1149,10 +1179,12 @@ async function renderPage(p) {
     $('pgJuz').textContent = "Juz' " + D[s0].ay[a0 - 1].j;
     $('pgNumFoot').textContent = String(p);
     $('pgPrev').disabled = p === 1; $('pgNext').disabled = p === 604;
-    saveLast(s0, a0);
+    saveLast(s0, a0, p);
+    highlightPlayingAyat();
     requestAnimationFrame(fitMushafLines);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMushafLines);
   } else {
+    highlightPlayingAyat();
     requestAnimationFrame(fitMushafLines);
   }
   $('pgKh').style.display = KH ? '' : 'none';
@@ -1160,6 +1192,90 @@ async function renderPage(p) {
   window.scrollTo(0, 0);
 }
 $('pgToSurah').onclick = () => location.hash = `surah-${curPageFirstSurah}-${curPageFirstAyah}`;
+$('pgPlay').onclick = () => {
+  if (AP.s === curPageFirstSurah && !AP.el.paused && document.querySelector(`#pgBody .mw[data-k="${AP.s}:${AP.a}"]`)) AP.el.pause();
+  else playAyat(curPageFirstSurah, curPageFirstAyah);
+};
+function toggleMushafFocus(on) {
+  const next = on != null ? on : !document.body.classList.contains('mfocus');
+  document.body.classList.toggle('mfocus', next);
+  $('pgFocus').classList.toggle('on', next);
+  requestAnimationFrame(fitMushafLines);
+}
+$('pgFocus').onclick = () => toggleMushafFocus(true);
+$('focusExit').onclick = () => toggleMushafFocus(false);
+
+// Lompat halaman cepat
+function openJumpModal() {
+  if (!META || !IDX) return;
+  if (!$('jumpJuz').options.length) {
+    $('jumpJuz').innerHTML = '<option value="">— Pilih Juz —</option>' + META.juz.map((k, i) => {
+      const p = IDX[k[0] - 1][k[1] - 1];
+      return `<option value="${p}">Juz ${i + 1} (Hal ${p})</option>`;
+    }).join('');
+    $('jumpSurah').innerHTML = '<option value="">— Pilih Surah —</option>' + META.surah.map(m => `<option value="${m.p}">${m.n}. ${esc(m.la)} (Hal ${m.p})</option>`).join('');
+  }
+  $('jumpPgN').value = curPage || 1;
+  $('jumpJuz').value = '';
+  $('jumpSurah').value = '';
+  $('jumpModal').classList.add('on');
+}
+$('pgJumpBtn').onclick = openJumpModal;
+$('ttl').onclick = () => { if ($('v-page').classList.contains('on')) openJumpModal(); };
+$('jumpClose').onclick = () => $('jumpModal').classList.remove('on');
+$('jumpModal').onclick = e => { if (e.target.id === 'jumpModal') $('jumpModal').classList.remove('on'); };
+$('jumpPgF').onsubmit = e => {
+  e.preventDefault();
+  const n = +$('jumpPgN').value;
+  if (n >= 1 && n <= 604) { $('jumpModal').classList.remove('on'); location.hash = 'hal-' + n; }
+  else toast('Masukkan halaman 1 sampai 604');
+};
+$('jumpJuz').onchange = e => { if (e.target.value) { $('jumpModal').classList.remove('on'); location.hash = 'hal-' + e.target.value; } };
+$('jumpSurah').onchange = e => { if (e.target.value) { $('jumpModal').classList.remove('on'); location.hash = 'hal-' + e.target.value; } };
+
+// Unduh 30 Juz Offline (Pre-cache Service Worker)
+function initOfflineBtn() {
+  if (window.__QP_DATA) {
+    $('offStat').textContent = '✓ Seluruh 30 juz sudah tersimpan di file ini';
+    $('dlOfflineBtn').textContent = 'Siap Offline';
+    $('dlOfflineBtn').disabled = true;
+    return;
+  }
+  if (LS.get('offlineReady', false)) {
+    $('offStat').textContent = '✓ 30 juz sudah tersimpan untuk mode offline';
+    $('dlOfflineBtn').textContent = 'Perbarui';
+  }
+}
+$('dlOfflineBtn').onclick = async () => {
+  if (window.__QP_DATA) return;
+  const btn = $('dlOfflineBtn'), stat = $('offStat'), barW = $('offBarW'), bar = $('offBar');
+  btn.disabled = true; btn.textContent = 'Mengunduh…'; barW.style.display = 'block'; bar.style.width = '0%';
+  const urls = [
+    'data/meta.json', 'data/idx.json', 'data/doa.json', 'data/search.json',
+    'data/surah_info.json?v=id1', 'data/roots.json?v=id1',
+    ...Array.from({ length: 114 }, (_, i) => `data/s/${i + 1}.json?v=hafs2`)
+  ];
+  let done = 0;
+  try {
+    for (let i = 0; i < urls.length; i += 8) {
+      const batch = urls.slice(i, i + 8);
+      await Promise.all(batch.map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.text(); })));
+      done += batch.length;
+      bar.style.width = Math.round(done / urls.length * 100) + '%';
+      stat.textContent = `Menyimpan offline… ${done}/${urls.length} berkas`;
+    }
+    LS.set('offlineReady', true);
+    stat.textContent = '✓ Selesai! Semua 30 juz siap dibaca tanpa internet';
+    btn.textContent = 'Siap Offline ✓';
+    toast('Alhamdulillah, 30 juz siap offline!');
+  } catch (err) {
+    stat.textContent = 'Gagal mengunduh sebagian berkas — periksa koneksi internet';
+    btn.textContent = 'Coba lagi';
+  } finally {
+    btn.disabled = false;
+  }
+};
+initOfflineBtn();
 $('pgPrev').onclick = () => location.hash = 'hal-' + (curPage - 1);
 $('pgNext').onclick = () => location.hash = 'hal-' + (curPage + 1);
 addEventListener('keydown', e => { if (!$('v-page').classList.contains('on') || e.target.closest('input,textarea,select')) return;
