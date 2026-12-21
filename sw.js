@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alquran-premium-v8';
+const CACHE_NAME = 'alquran-premium-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const CORE_ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',
+  './fonts/uthmanic-hafs.woff2',
   './fonts/sch-ar-400.woff2',
   './fonts/sch-ar-700.woff2',
   './data/meta.json',

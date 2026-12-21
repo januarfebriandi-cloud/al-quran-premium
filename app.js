@@ -85,7 +85,7 @@ const getJSON = u => {
   if (window.__QP_DATA && clean in window.__QP_DATA) return Promise.resolve(window.__QP_DATA[clean]);
   return fetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 };
-const surah = n => CACHE[n] || (CACHE[n] = getJSON('data/s/' + n + '.json?v=id2'));
+const surah = n => CACHE[n] || (CACHE[n] = getJSON('data/s/' + n + '.json?v=hafs1'));
 let DOA = null; const doa = () => DOA || (DOA = getJSON('data/doa.json'));
 let SINFO = null; const surahInfo = () => SINFO || (SINFO = getJSON('data/surah_info.json?v=id1'));
 let ROOTS = null; const rootsData = () => ROOTS || (ROOTS = getJSON('data/roots.json?v=id1'));
@@ -173,7 +173,7 @@ async function openSurah(n, a) {
     const d = await surah(n);
     if (curSurah !== n) return;
     $('rBody').innerHTML = `<div class="shead"><div class="ar">${esc(m.ar)}</div><h2 style="font-size:24px;margin-top:4px">${esc(m.la)}</h2><p>${esc(m.id)} · ${m.c} ayat · ${m.ty} · Juz ${m.j}</p>
-      <div class="shead-act"><button class="btn gold" id="playSurahBtn" type="button">${IC.play} Putar Murottal</button><button class="btn" id="infoSurahBtn" type="button">${IC.tafsir} Asbabun Nuzul & Ibrah</button></div></div>
+      <div class="shead-act"><button class="btn gold" id="playSurahBtn" type="button">${IC.play} Putar Murottal</button><button class="btn" id="infoSurahBtn" type="button">${IC.tafsir} Asbabun Nuzul & Ibrah</button><a class="btn" href="#hal-${m.p}" style="text-decoration:none">Mushaf 15 Baris</a></div></div>
       <div class="sinfo" id="sInfoBox"></div>`
       + (n !== 1 && n !== 9 ? `<div class="bism">${BISM}</div>` : '')
       + '<div class="ays">' + d.ay.map(x => ayHTML(n, x)).join('') + '</div>';
@@ -238,21 +238,24 @@ function ayHTML(n, x) {
    <button class="ia ${BM[k] ? 'on' : ''}" data-act="bm" aria-label="Simpan ayat" title="Simpan ayat">${IC.star}</button>
    <button class="ia" data-act="sh" aria-label="Bagikan kartu ayat" title="Bagikan kartu ayat">${IC.share}</button>
    <button class="ia" data-act="cp" aria-label="Salin ayat" title="Salin teks">${IC.copy}</button></div>
-  <div class="txt">${words}<span class="end">﴿${arNum(x.n)}﴾</span></div>${wl}
+  <div class="txt">${words}<span class="end">${arNum(x.n)}</span></div>${wl}
   <div class="hfbar"><button class="btn" data-act="peek">Intip ayat</button><button class="btn tik" data-act="tik">Ulang: <b>0</b>/20</button><button class="btn" data-act="hf2">${HF[k] ? 'Sudah hafal ✔' : 'Tandai hafal'}</button></div>
   <div class="trl">${esc(x.w.map(w => w[2]).join(' '))}</div>
   <div class="tr">${esc(x.t)}</div><div class="ntw">${noteBoxHTML(k)}</div><div class="exw"></div></article>`;
 }
 async function ayClick(e) {
-  const ay = e.target.closest('.ay'); if (!ay) return;
-  const k = ay.dataset.k, [n, a] = k.split(':').map(Number);
   const inPage = !!e.target.closest('#pgBody');
-  const w = e.target.closest('.w');
   if (inPage) {
+    const mw = e.target.closest('.mw');
+    if (!mw) return;
+    const [n, a] = mw.dataset.k.split(':').map(Number);
     const d = await surah(n), x = d.ay[a - 1];
-    showWordAndAyatPop(w || ay, n, a, x, !!w);
+    showWordAndAyatPop(mw, n, a, x, true);
     return;
   }
+  const ay = e.target.closest('.ay'); if (!ay) return;
+  const k = ay.dataset.k, [n, a] = k.split(':').map(Number);
+  const w = e.target.closest('.w');
   const b = e.target.closest('[data-act]');
   if (!b) {
     if (e.target.closest('.txt') && !(document.body.classList.contains('hafal') && !ay.classList.contains('open'))) {
@@ -481,7 +484,7 @@ async function drawShareCard() {
   // Arabic text sizing
   const arLen = SH.ar.length;
   const arSize = arLen > 260 ? 40 : arLen > 160 ? 48 : arLen > 80 ? 56 : 64;
-  ctx.font = `400 ${arSize}px "Scheherazade New", serif`;
+  ctx.font = `400 ${arSize}px "UthmanicHafs", "Scheherazade New", serif`;
   ctx.direction = 'rtl';
   const arLines = wrapLines(ctx, SH.ar + ' ﴿' + arNum(SH.a) + '﴾', W - 180).slice(0, 8);
   const trSize = SH.tr.length > 260 ? 25 : 29;
@@ -495,7 +498,7 @@ async function drawShareCard() {
 
   ctx.fillStyle = P.ink;
   ctx.direction = 'rtl';
-  ctx.font = `400 ${arSize}px "Scheherazade New", serif`;
+  ctx.font = `400 ${arSize}px "UthmanicHafs", "Scheherazade New", serif`;
   for (const ln of arLines) { ctx.fillText(ln, W / 2, y); y += arLH; }
 
   // Gold divider
@@ -562,7 +565,7 @@ async function showWordAndAyatPop(el, n, a, x, hasWord) {
   const wd = wi >= 0 && x.w && x.w[wi] ? x.w[wi] : null;
   let rootKey = '', rootObj = null;
   if (wd) {
-    const ar = (el.querySelector('.x') || el.firstChild).textContent;
+    const ar = wd[0] || (el.querySelector('.x') || el.firstChild).textContent;
     const l = wd[2] || '';
     const g = wd[1] || '';
     const m = wd[3] || null; // [root, lemma, jenis, detail]
@@ -625,7 +628,7 @@ function openRootModal(rootKey, rootObj) {
 $('rootClose').onclick = () => $('rootModal').classList.remove('on');
 $('rootModal').onclick = e => { if (e.target.id === 'rootModal') $('rootModal').classList.remove('on'); };
 function hidePop() { if (popEl) { popEl._w.classList.remove('pk'); popEl.remove(); popEl = null; } }
-document.addEventListener('click', e => { if (popEl && !e.target.closest('.w') && !e.target.closest('.pop')) hidePop(); }, true);
+document.addEventListener('click', e => { if (popEl && !e.target.closest('.w') && !e.target.closest('.mw') && !e.target.closest('.pop')) hidePop(); }, true);
 addEventListener('scroll', () => { hidePop(); clearTimeout(route.st); route.st = setTimeout(trackRead, 400); }, { passive: true });
 function trackRead() {
   if (!$('v-read').classList.contains('on')) return;
@@ -1065,11 +1068,27 @@ function addDays(n, from) { const d = from ? new Date(from + 'T12:00:00') : new 
 const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000);
 const fmtD = d => new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short' }).format(new Date(d + 'T12:00:00'));
 
-// ---------- halaman mushaf + swipe ----------
-let curPage = 0;
+// ---------- halaman mushaf 15 baris ----------
+let curPage = 0, curPageFirstSurah = 1, curPageFirstAyah = 1;
 function pageAyat(p) { const r = []; IDX.forEach((ps, si) => ps.forEach((pp, ai) => { if (pp === p) r.push([si + 1, ai + 1]); })); return r; }
+function fitMushafLines() {
+  const box = $('pgBody'); if (!box) return;
+  const lines = box.querySelectorAll('.m15-line'); if (!lines.length) return;
+  const frameW = box.clientWidth - 4; if (frameW <= 0) return;
+  // Base font size proportional to width, then shrink any overflowing line cleanly
+  let base = Math.max(17, Math.min(28, Math.round(frameW / 16.5)));
+  box.style.setProperty('--mfs', base + 'px');
+  lines.forEach(ln => {
+    ln.style.fontSize = '';
+    if (ln.scrollWidth > frameW) {
+      const ratio = frameW / ln.scrollWidth;
+      ln.style.fontSize = Math.max(12, Math.floor(base * ratio * 10) / 10) + 'px';
+    }
+  });
+}
+addEventListener('resize', () => { if ($('v-page').classList.contains('on')) fitMushafLines(); });
 async function renderPage(p) {
-  $('ttl').textContent = 'Halaman ' + p;
+  $('ttl').textContent = 'Mushaf · Hal ' + p;
   LS.set('lastPage', p);
   if (curPage !== p) {
     curPage = p;
@@ -1077,21 +1096,70 @@ async function renderPage(p) {
     $('pgBody').innerHTML = '<p class="mut" style="padding:30px 0">Memuat halaman…</p>';
     const D = {}; for (const n of ss) D[n] = await surah(n);
     if (curPage !== p) return;
-    let h = '<div class="ays">';
+
+    // Build exact 15-line buckets (1..15)
+    const rows = {}; // lineNum -> array of HTML tokens
+    const ensure = l => rows[l] || (rows[l] = []);
+    const headerLines = {}; // lineNum -> HTML for surah header / bismillah
     list.forEach(([n, a]) => {
-      if (a === 1) { const m = META.surah[n - 1]; h += `<span class="pgh">${esc(m.ar)} · ${esc(m.la)}</span>` + (n !== 1 && n !== 9 ? `<span class="pgb">${BISM}</span>` : ''); }
-      h += ayHTML(n, D[n].ay[a - 1]);
+      const x = D[n].ay[a - 1];
+      const lns = x.ln || x.w.map(() => 1);
+      if (a === 1) {
+        const firstL = lns[0] || 1;
+        const m = META.surah[n - 1];
+        const hasBism = n !== 1 && n !== 9;
+        if (hasBism && firstL >= 3) {
+          headerLines[firstL - 2] = `<div class="pgh">سُورَةُ ${esc(m.ar)}</div>`;
+          headerLines[firstL - 1] = `<div class="pgb">${BISM}</div>`;
+        } else if (!hasBism && firstL >= 2) {
+          headerLines[firstL - 1] = `<div class="pgh">سُورَةُ ${esc(m.ar)}</div>`;
+        } else {
+          headerLines[Math.max(0, firstL - 1)] = `<div class="pgh">سُورَةُ ${esc(m.ar)}</div>` + (hasBism ? `<div class="pgb">${BISM}</div>` : '');
+        }
+      }
+      const TJ = S.tj ? tajwid(x.a) : null;
+      x.w.forEach((w, i) => {
+        const l = lns[i] || lns[lns.length - 1] || 1;
+        ensure(l).push(`<span class="mw" data-k="${n}:${a}" data-i="${i}">${TJ ? TJ[i] : esc(w[0])}</span>`);
+      });
+      const eln = x.el || lns[lns.length - 1] || 1;
+      ensure(eln).push(`<span class="end">${arNum(a)}</span>`);
     });
-    $('pgBody').innerHTML = h + '</div>';
+
+    const isShortPage = p === 1 || p === 2;
+    let h = '<div class="m15-lines">';
+    const minL = isShortPage ? 1 : 1, maxL = 15;
+    if (headerLines[0]) h += headerLines[0];
+    for (let l = minL; l <= maxL; l++) {
+      if (headerLines[l]) { h += headerLines[l]; continue; }
+      const toks = rows[l];
+      if (!toks || !toks.length) {
+        if (!isShortPage) h += '<div class="m15-line ctr">&nbsp;</div>';
+        continue;
+      }
+      const wordCnt = toks.filter(t => t.startsWith('<span class="mw"')).length;
+      const isCtr = isShortPage || wordCnt <= 4;
+      h += `<div class="m15-line${isCtr ? ' ctr' : ''}">${toks.join('')}</div>`;
+    }
+    h += '</div>';
+    $('pgBody').innerHTML = h;
     const [s0, a0] = list[0]; const m0 = META.surah[s0 - 1];
-    $('pgInfo').textContent = m0.la + ' ' + s0 + ':' + a0; $('pgJuz').textContent = 'Juz ' + D[s0].ay[a0 - 1].j + ' · Hal ' + p + '/604';
+    curPageFirstSurah = s0; curPageFirstAyah = a0;
+    $('pgInfo').textContent = 'Surat ' + m0.la;
+    $('pgJuz').textContent = "Juz' " + D[s0].ay[a0 - 1].j;
+    $('pgNumFoot').textContent = String(p);
     $('pgPrev').disabled = p === 1; $('pgNext').disabled = p === 604;
     saveLast(s0, a0);
+    requestAnimationFrame(fitMushafLines);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMushafLines);
+  } else {
+    requestAnimationFrame(fitMushafLines);
   }
   $('pgKh').style.display = KH ? '' : 'none';
   if (KH) { const st = khStat(); $('pgKh').textContent = st.left ? 'Tandai hari ke-' + st.day + ' khatam selesai' : 'Khatam selesai'; }
   window.scrollTo(0, 0);
 }
+$('pgToSurah').onclick = () => location.hash = `surah-${curPageFirstSurah}-${curPageFirstAyah}`;
 $('pgPrev').onclick = () => location.hash = 'hal-' + (curPage - 1);
 $('pgNext').onclick = () => location.hash = 'hal-' + (curPage + 1);
 addEventListener('keydown', e => { if (!$('v-page').classList.contains('on') || e.target.closest('input,textarea,select')) return;

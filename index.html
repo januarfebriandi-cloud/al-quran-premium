@@ -19,12 +19,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:"UthmanicHafs";src:url(fonts/uthmanic-hafs.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Scheherazade New";src:url(fonts/sch-ar-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Scheherazade New";src:url(fonts/sch-ar-700.woff2) format("woff2");font-weight:700;font-display:swap}
 :root{
   color-scheme:light dark;
   --bg:light-dark(#f6f7f5,#0b1412);
   --card:light-dark(#ffffff,#13201d);
+  --mushaf:light-dark(#f8f4e8,#13201d);
   --ink:light-dark(#13221f,#e8efec);
   --mut:light-dark(#5d6d69,#93a6a1);
   --line:light-dark(#e3e8e6,#21332f);
@@ -34,8 +36,11 @@
   --gold:#c9a13b;
   --gold2:light-dark(#9a7417,#e2bf62);
   --soft:light-dark(#e9f2ef,#182a26);
+  --ayah-ring:light-dark(#1e8070,#5fc2b2);
+  --ayah-bg:light-dark(rgba(30,128,112,.11),rgba(95,194,178,.14));
+  --ayah-ink:light-dark(#135e52,#8de4d5);
   --shadow:light-dark(0 4px 20px rgba(14,74,67,.06),0 6px 24px rgba(0,0,0,.28));
-  --ar:'Scheherazade New','Amiri Quran','Traditional Arabic',serif
+  --ar:'UthmanicHafs','Scheherazade New','Amiri Quran',serif
 }
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -194,7 +199,7 @@ textarea{padding:10px 12px;min-height:96px;resize:vertical}
 .w .g{font-size:12.5px;color:var(--mut)}
 body:not(.wbw) .w .g,body:not(.lat) .w .l{display:none}
 .w.pk{background:var(--soft)}
-.end{font-family:var(--ar);color:var(--gold2);font-size:.8em;align-self:center}
+.end{display:inline-flex;align-items:center;justify-content:center;min-width:1.18em;height:1.18em;padding:0 .16em;border-radius:999px;border:1.5px solid var(--ayah-ring);background:var(--ayah-bg);color:var(--ayah-ink);font-family:'Plus Jakarta Sans',sans-serif;font-size:.5em;font-weight:700;line-height:1;align-self:center;vertical-align:middle;margin:0 .12em;flex:none}
 .wl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;direction:ltr}
 .wl span{font-size:12.5px;background:var(--soft);border-radius:8px;padding:2px 8px}
 body:not(.wbw) .wl{display:none}
@@ -248,10 +253,17 @@ body.arab .rbar .chip:not(#cAr):not(#cHaf):not(#cTj):not(#cScroll){display:none}
 body.tj .tjl{display:flex}
 .tjl span::before{content:"●";margin-inline-end:4px}
 .tjl small{flex-basis:100%;color:var(--mut)}
-.pgh{display:inline-block;width:100%;text-align:center;font-size:.75em;margin:10px 0 4px;padding:10px;border-radius:14px;background:linear-gradient(135deg,var(--pri),var(--pri-deep));color:#fff;border:1px solid rgba(201,161,59,.35)}
-.pgb{display:block;text-align:center;color:var(--pri2)}
-.pgtop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0 0;font-size:14px;color:var(--mut)}
-.pgframe{padding:18px 20px;margin-top:8px;border:2px solid var(--line);border-radius:20px;background:var(--card);box-shadow:var(--shadow);position:relative}
+.pgh{display:flex;align-items:center;justify-content:center;width:100%;text-align:center;font-family:var(--ar);font-size:21px;margin:2px 0;padding:4px 10px;border-radius:10px;background:linear-gradient(135deg,var(--pri),var(--pri-deep));color:#fff;border:1px solid rgba(201,161,59,.45);line-height:1.4}
+.pgb{display:block;width:100%;text-align:center;font-family:var(--ar);font-size:22px;color:var(--pri2);line-height:1.5}
+.pgtop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 0 8px;font-size:13.5px;font-weight:700;color:var(--mut)}
+.pgframe{max-width:520px;margin:6px auto 0;padding:14px 14px 10px;border:1px solid var(--line);border-radius:18px;background:var(--mushaf);box-shadow:var(--shadow);position:relative}
+.m15-lines{display:flex;flex-direction:column;gap:0;min-height:72vh;justify-content:space-between}
+.m15-line{display:flex;direction:rtl;justify-content:space-between;align-items:center;white-space:nowrap;font-family:var(--ar);font-size:var(--mfs,24px);line-height:1.92;width:100%;padding:0 2px}
+.m15-line.ctr{justify-content:center;gap:.35em}
+.m15-line .mw{cursor:pointer;border-radius:6px;padding:0 1px;transition:background .12s}
+.m15-line .mw:hover,.m15-line .mw.pk{background:var(--soft)}
+.m15-line .end{font-size:.48em;min-width:1.55em;height:1.55em;margin:0 .06em}
+.pgfoot{text-align:right;font-size:13px;font-weight:700;color:var(--mut);padding-top:8px;font-variant-numeric:tabular-nums}
 .nav2{display:flex;justify-content:space-between;gap:10px;margin:20px 0}
 .as-bar{display:none;align-items:center;gap:10px;padding:8px 12px;margin-bottom:8px;border-radius:12px;background:var(--soft);font-size:13.5px}
 .as-bar.on{display:flex}
@@ -439,8 +451,8 @@ body:not(.dlat) .dz .lt{display:none}
 <section class="view" id="v-quran"><div class="wrap">
   <div class="tabs">
     <button class="chip on" data-qt="surah">Surah</button>
+    <button class="chip" data-qt="hal">Mushaf 15 Baris</button>
     <button class="chip" data-qt="juz">Juz</button>
-    <button class="chip" data-qt="hal">Halaman</button>
     <button class="chip" data-qt="cari">Cari ayat</button>
     <button class="chip" data-qt="khatam">Khatam</button>
     <button class="chip" data-qt="bm">Tersimpan</button>
@@ -473,17 +485,21 @@ body:not(.dlat) .dz .lt{display:none}
   <div class="nav2"><button class="btn" id="pPrev">← Surah sebelumnya</button><button class="btn" id="pNext">Surah berikutnya →</button></div>
 </div></section>
 
-<!-- HALAMAN MUSHAF -->
+<!-- HALAMAN MUSHAF 15 BARIS -->
 <section class="view pgv" id="v-page"><div class="wrap">
   <div class="rbar">
     <button class="chip" id="cTj2">Warna tajwid</button>
+    <button class="chip" id="pgToSurah">Mode Per Ayat</button>
     <button class="chip" id="pgKh">Tandai bacaan khatam</button>
   </div>
   <div class="tjl" id="tjLeg2"></div>
-  <div class="pgtop"><span id="pgInfo"></span><span id="pgJuz"></span></div>
-  <div class="pgframe" id="pgFrame"><div id="pgBody"></div></div>
+  <div class="pgframe" id="pgFrame">
+    <div class="pgtop"><span id="pgInfo"></span><span id="pgJuz"></span></div>
+    <div id="pgBody"></div>
+    <div class="pgfoot" id="pgNumFoot"></div>
+  </div>
   <div class="nav2"><button class="btn" id="pgNext">← Halaman berikutnya</button><button class="btn" id="pgPrev">Halaman sebelumnya →</button></div>
-  <p class="note" style="text-align:center">Mushaf Madinah (604 halaman). Geser layar (swipe) kiri/kanan, pakai tombol, atau panah keyboard. Ketuk kata Arab untuk melihat arti per kata & terjemahan ayat bahasa Indonesia.</p>
+  <p class="note" style="text-align:center">Mushaf Madinah 15 baris (604 halaman · KFGQPC Uthmanic HAFS). Geser layar (swipe) kiri/kanan atau pakai panah keyboard. Ketuk kata Arab untuk melihat arti & Nahwu/Shorof.</p>
 </div></section>
 
 <!-- HAFALAN -->
