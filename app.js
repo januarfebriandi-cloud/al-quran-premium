@@ -85,7 +85,7 @@ const getJSON = u => {
   if (window.__QP_DATA && clean in window.__QP_DATA) return Promise.resolve(window.__QP_DATA[clean]);
   return fetch(u, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 };
-const surah = n => CACHE[n] || (CACHE[n] = getJSON('data/s/' + n + '.json?v=hafs1'));
+const surah = n => CACHE[n] || (CACHE[n] = getJSON('data/s/' + n + '.json?v=hafs2'));
 let DOA = null; const doa = () => DOA || (DOA = getJSON('data/doa.json'));
 let SINFO = null; const surahInfo = () => SINFO || (SINFO = getJSON('data/surah_info.json?v=id1'));
 let ROOTS = null; const rootsData = () => ROOTS || (ROOTS = getJSON('data/roots.json?v=id1'));
